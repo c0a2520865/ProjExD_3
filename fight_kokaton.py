@@ -16,7 +16,7 @@ def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
     オブジェクトが画面内or画面外を判定し，真理値タプルを返す関数
     戻り値：横方向，縦方向のはみ出し判定結果（画面内：True／画面外：False）
     """
-    yoko, tate = True, True
+    yoko, tate = True, True 
     if obj_rct.left < 0 or WIDTH < obj_rct.right:
         yoko = False
     if obj_rct.top < 0 or HEIGHT < obj_rct.bottom:
@@ -76,27 +76,30 @@ class Beam:
     """
     こうかとんが放つビームに関するクラス
     """
-    def __init__(self, bird: Bird):
+    def __init__(self, bird: "Bird"):
         """
-        【機能4対応】こうかとんの向き(bird.dire)に合わせて速度と画像の角度を設定
+        ビーム画像Surfaceを生成する
+        引数 bird：ビームを放つこうかとん（Birdインスタンス）
         """
-        self.vx, self.vy = bird.dire
-        
-        # 角度を計算して画像を回転
-        theta = math.atan2(-self.vy, self.vx)
-        angle = math.degrees(theta)
-        self.img = pg.transform.rotozoom(pg.image.load("fig/beam.png"), angle, 1.0)
-        
+        self.img = pg.image.load(f"fig/beam.png")
         self.rct = self.img.get_rect()
-        # 初期位置の調整
-        self.rct.centerx = bird.rct.centerx + bird.rct.width * self.vx // 5
-        self.rct.centery = bird.rct.centery + bird.rct.height * self.vy // 5
+        
+        # こうかとんの最新の向き（dire）に合わせてビームの進む方向を決める
+        vx, vy = bird.dire
+        self.vx, self.vy = vx * 2, vy * 2  # スピードを調整
+        
+        # こうかとんの向いている方向に合わせて初期位置を設定
+        self.rct.centerx = bird.rct.centerx + vx * 10
+        self.rct.centery = bird.rct.centery + vy * 10
 
     def update(self, screen: pg.Surface):
-         if check_bound(self.rct) == (True, True):
-             self.rct.move_ip(self.vx, self.vy)
-             screen.blit(self.img, self.rct)    
-
+        """
+        ビームを速度ベクトルself.vx, self.vyに基づき移動させる
+        引数 screen：画面Surface
+        """
+        # 👈 if文を取り除き、常に移動と描画を行う（画面外判定はmain関数に任せる）
+        self.rct.move_ip(self.vx, self.vy)
+        screen.blit(self.img, self.rct)
 
 class Bomb:
     """
